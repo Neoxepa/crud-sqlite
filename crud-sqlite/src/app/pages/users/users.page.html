@@ -1,0 +1,107 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="secondary">
+    <ion-title>CRUD SQLite</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Alerta de erro -->
+  <ion-card *ngIf="error" color="danger">
+    <ion-card-content>
+      <ion-text color="light">{{ error }}</ion-text>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Indicador de carregamento -->
+  <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+
+  <!-- Formulário de entrada -->
+  <ion-card>
+    <ion-card-content>
+      <form (ngSubmit)="onFormSubmit()">
+        <ion-item>
+          <ion-label position="floating">Nome</ion-label>
+          <ion-input 
+            [(ngModel)]="form.name" 
+            name="name"
+            placeholder="Digite o nome"
+            required>
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="floating">Email</ion-label>
+          <ion-input 
+            [(ngModel)]="form.email" 
+            name="email"
+            type="email"
+            placeholder="Digite o email"
+            required>
+          </ion-input>
+        </ion-item>
+
+        <!-- Botão dinâmico: Adicionar ou Salvar Alterações -->
+        <ion-button 
+          expand="block" 
+          [color]="buttonColor"
+          type="submit"
+          [disabled]="isLoading">
+          <ion-icon [name]="buttonIcon" slot="start"></ion-icon>
+          {{ buttonLabel }}
+        </ion-button>
+
+        <!-- Botão Cancelar (quando editando) -->
+        <ion-button 
+          *ngIf="isEditing"
+          expand="block" 
+          color="medium"
+          type="button"
+          (click)="form = { name: '', email: '', editingId: null }">
+          <ion-icon name="close" slot="start"></ion-icon>
+          Cancelar
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Lista de usuários -->
+  <div *ngIf="users && users.length > 0">
+    <ion-list>
+      <ion-list-header color="secondary">
+        <ion-label><strong>Usuários cadastrados</strong></ion-label>
+      </ion-list-header>
+
+      <ion-item *ngFor="let user of users; let last = last" [ngClass]="{ 'ion-last-item': last }">
+        <ion-label>
+          <h2>{{ user.name }}</h2>
+          <p>{{ user.email }}</p>
+        </ion-label>
+        <ion-buttons slot="end">
+          <ion-button 
+            color="secondary" 
+            (click)="loadUserForEditing(user)"
+            [disabled]="isLoading">
+            <ion-icon name="pencil" slot="icon-only"></ion-icon>
+          </ion-button>
+          <ion-button 
+            color="danger" 
+            (click)="removeUser(user.id)"
+            [disabled]="isLoading">
+            <ion-icon name="trash" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-item>
+    </ion-list>
+  </div>
+
+  <!-- Mensagem quando não há usuários -->
+  <ion-text *ngIf="!isLoading && users && users.length === 0" color="medium">
+    <p class="ion-text-center">Nenhum usuário cadastrado</p>
+  </ion-text>
+
+  <!-- Botão de navegação -->
+  <ion-button expand="block" routerLink="/" color="light" class="ion-margin-top">
+    <ion-icon name="arrow-back" slot="start"></ion-icon>
+    Voltar para a Home
+  </ion-button>
+</ion-content>
